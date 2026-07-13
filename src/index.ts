@@ -4,6 +4,7 @@ import { HttpClient } from './client/HttpClient';
 import { SearchService } from './services/SearchService';
 import { PdfDownloader } from './services/PdfDownloader';
 import { JsonRepository } from './storage/JsonRepository';
+import { promptFilters } from './utils/prompt';
 
 async function main(): Promise<void> {
   const logger = new Logger();
@@ -18,11 +19,24 @@ async function main(): Promise<void> {
       process.exit(1);
     }
 
+    const filters = await promptFilters();
+
+    const activeFilters = Object.entries(filters).filter(
+      ([, v]) => v !== undefined
+    );
+    if (activeFilters.length > 0) {
+      logger.info(
+        `Filters: ${activeFilters.map(([k, v]) => `${k}=${v}`).join(', ')}`
+      );
+    } else {
+      logger.info('No filters applied - fetching all documents');
+    }
+
     const httpClient = new HttpClient(logger);
     const repository = new JsonRepository(logger);
 
     const searchService = new SearchService(httpClient, logger);
-    const documents = await searchService.scrape();
+    const documents = await searchService.scrape(filters);
 
     repository.saveDocuments(documents);
 

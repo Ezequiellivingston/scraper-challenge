@@ -1,6 +1,6 @@
 import { HttpClient } from '../client/HttpClient';
 import { SearchParser } from '../parsers/SearchParser';
-import { Document } from '../models/Document';
+import { Document, SearchFilters } from '../models/Document';
 import { Logger } from '../logger/Logger';
 import { delay } from '../utils/delay';
 import { config } from '../config/env';
@@ -17,7 +17,7 @@ export class SearchService {
     this.parser = new SearchParser();
   }
 
-  async scrape(): Promise<Document[]> {
+  async scrape(filters: SearchFilters = {}): Promise<Document[]> {
     const allDocuments: Document[] = [];
 
     this.logger.info('Fetching initial page...');
@@ -40,8 +40,8 @@ export class SearchService {
 
     this.logger.success('ViewState and session obtained');
 
-    this.logger.info('Submitting search (all results)...');
-    const searchResponse = await this.postSearch();
+    this.logger.info('Submitting search...');
+    const searchResponse = await this.postSearch(filters);
     const searchData = this.parser.parseAjaxResponse(
       searchResponse.data as string
     );
@@ -108,7 +108,7 @@ export class SearchService {
       : config.baseUrl;
   }
 
-  private async postSearch() {
+  private async postSearch(filters: SearchFilters = {}) {
     const url = this.buildSearchUrl();
 
     const params = new URLSearchParams();
@@ -116,11 +116,26 @@ export class SearchService {
       'listarDetalleInfraccionRAAForm',
       'listarDetalleInfraccionRAAForm'
     );
-    params.append('listarDetalleInfraccionRAAForm:txtNroexp', '');
-    params.append('listarDetalleInfraccionRAAForm:j_idt21', '');
-    params.append('listarDetalleInfraccionRAAForm:j_idt25', '');
-    params.append('listarDetalleInfraccionRAAForm:idsector', '');
-    params.append('listarDetalleInfraccionRAAForm:j_idt34', '');
+    params.append(
+      'listarDetalleInfraccionRAAForm:txtNroexp',
+      filters.nroExpediente || ''
+    );
+    params.append(
+      'listarDetalleInfraccionRAAForm:j_idt21',
+      filters.administrado || ''
+    );
+    params.append(
+      'listarDetalleInfraccionRAAForm:j_idt25',
+      filters.unidadFiscalizable || ''
+    );
+    params.append(
+      'listarDetalleInfraccionRAAForm:idsector',
+      filters.sector || ''
+    );
+    params.append(
+      'listarDetalleInfraccionRAAForm:j_idt34',
+      filters.nroResolucionApelacion || ''
+    );
     params.append('javax.faces.partial.ajax', 'true');
     params.append(
       'javax.faces.source',

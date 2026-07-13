@@ -1,3 +1,11 @@
+export interface SearchFilters {
+  nroExpediente?: string;
+  administrado?: string;
+  unidadFiscalizable?: string;
+  sector?: string;
+  nroResolucionApelacion?: string;
+}
+
 export interface DownloadParams {
   rowIndex: number;
   paramUuid: string;
