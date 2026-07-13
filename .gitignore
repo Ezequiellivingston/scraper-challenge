@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/documents.json
+data/failed.json
+pdfs/
+logs/
+.env
+*.log
